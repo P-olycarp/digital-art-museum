@@ -6,11 +6,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { pipeline } from 'node:stream/promises';
 import { Readable, Transform } from 'node:stream';
 import { UA } from '../utils/http';
 
-const CACHE_DIR = path.resolve('.cache/images');
+const CACHE_DIR = path.join(os.tmpdir(), 'digital-art-museum-cache');
 const SRC_DIR = path.join(CACHE_DIR, 'src');
 const OUT_DIR = path.join(CACHE_DIR, 'out');
 fs.mkdirSync(SRC_DIR, { recursive: true });
