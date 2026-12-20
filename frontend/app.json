@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Digital Art Museum",
+    "slug": "digital-art-museum",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E0E0E",
+    "splash": {
+      "backgroundColor": "#0E0E0E",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0E0E0E"
+      }
+    },
+    "plugins": [
+      "expo-image"
+    ]
+  }
+}
