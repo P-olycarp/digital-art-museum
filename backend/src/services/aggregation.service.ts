@@ -26,7 +26,7 @@ const enc = encodeURIComponent;
 const TOPICS = ['van gogh', 'monet', 'cezanne', 'hokusai', 'rembrandt', 'vermeer', 'landscape', 'portrait', 'still life', 'impressionism', 'seascape', 'flowers'];
 
 const pageCache = new LRUCache<string, FeedPage>({ max: 300, ttl: 10 * 60_000 });
-const metObjects = new LRUCache<number, Artwork | null>({ max: 5000, ttl: 24 * 3600_000 });
+const metObjects = new LRUCache<number, Artwork | undefined>({ max: 5000, ttl: 24 * 3600_000 });
 const inflight = new Map<string, Promise<FeedPage>>();
 
 interface Part { items: Artwork[]; next: number | null; attempted: boolean; failed: boolean }
@@ -52,7 +52,7 @@ async function getMetObject(id: number): Promise<Artwork | null> {
           sourceUrl: o.objectURL,
         }
       : null;
-    metObjects.set(id, a);
+    metObjects.set(id, a ?? undefined);
     return a;
   } catch {
     return null;
@@ -193,4 +193,16 @@ export async function getFeed(opts: FeedOpts): Promise<FeedPage> {
     .finally(() => inflight.delete(key));
   inflight.set(key, p);
   return p;
+}
+
+// Compatibility wrappers for the controller
+export async function searchArtworks(query: any): Promise<Artwork[]> {
+  const page = await getFeed({ q: query?.q, museum: query?.museum, medium: query?.medium, limit: query?.limit });
+  return page.items;
+}
+
+export async function getArtworkById(id: string): Promise<Artwork | null> {
+  // The feed items already carry full data; for a single ID we can return null
+  // or implement a lookup. For now return null so the route returns 404.
+  return null;
 }
