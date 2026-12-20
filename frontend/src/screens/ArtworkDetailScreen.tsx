@@ -17,6 +17,7 @@ import { ArtworkViewer } from '../components/ArtworkViewer';
 import { colors } from '../theme/colors';
 import { proxiedImage } from '../api/client';
 import { addToHistory } from '../utils/history';
+import { isSaved, toggleSaved } from '../utils/collections';
 import { RootStackParamList } from '../navigation/types';
 
 if (
@@ -33,6 +34,9 @@ export const ArtworkDetailScreen: React.FC = () => {
   const route = useRoute<DetailRouteProp>();
   const { artwork } = route.params;
   const [provenanceOpen, setProvenanceOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  React.useEffect(() => { isSaved(artwork.id).then(setSaved); }, [artwork.id]);
+  const onToggleSaved = async () => { const next = await toggleSaved(artwork as any); setSaved(next); };
   React.useEffect(() => { addToHistory(artwork as any); }, [artwork.id]);
 
   const toggleProvenance = () => {
@@ -64,11 +68,12 @@ export const ArtworkDetailScreen: React.FC = () => {
         <TouchableOpacity
           style={styles.iconBtn}
           accessibilityLabel="Bookmark artwork"
+          onPress={onToggleSaved}
         >
           <Ionicons
-            name="bookmark-outline"
+            name={saved ? 'bookmark' : 'bookmark-outline'}
             size={20}
-            color={colors.textPrimary}
+            color={saved ? colors.accentGold : colors.textPrimary}
           />
         </TouchableOpacity>
       </View>

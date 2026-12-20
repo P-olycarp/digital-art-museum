@@ -8,6 +8,8 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { ArtworkDetailScreen } from '../screens/ArtworkDetailScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
+import { CollectionsScreen } from '../screens/CollectionsScreen';
+import { MediumsScreen } from '../screens/MediumsScreen';
 import { colors } from '../theme/colors';
 import { RootStackParamList, TabParamList } from './types';
 
@@ -87,8 +89,8 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Museum" component={HomeScreen} />
-      <Tab.Screen name="Mediums" component={MediumsPlaceholder} />
-      <Tab.Screen name="Collections" component={CollectionsPlaceholder} />
+      <Tab.Screen name="Mediums" component={MediumsScreen} />
+      <Tab.Screen name="Collections" component={CollectionsScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
     </Tab.Navigator>
   );
