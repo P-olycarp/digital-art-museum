@@ -26,14 +26,15 @@ const enc = encodeURIComponent;
 const TOPICS = ['van gogh', 'monet', 'cezanne', 'hokusai', 'rembrandt', 'vermeer', 'landscape', 'portrait', 'still life', 'impressionism', 'seascape', 'flowers'];
 
 const pageCache = new LRUCache<string, FeedPage>({ max: 300, ttl: 10 * 60_000 });
-const metObjects = new LRUCache<number, Artwork | undefined>({ max: 5000, ttl: 24 * 3600_000 });
+const metObjects = new LRUCache<number, { value: Artwork | null }>({ max: 5000, ttl: 24 * 3600_000 });
 const inflight = new Map<string, Promise<FeedPage>>();
 
 interface Part { items: Artwork[]; next: number | null; attempted: boolean; failed: boolean }
 const EMPTY: Part = { items: [], next: null, attempted: false, failed: false };
 
 async function getMetObject(id: number): Promise<Artwork | null> {
-  if (metObjects.has(id)) return metObjects.get(id) ?? null;
+  const cached = metObjects.get(id);
+  if (cached) return cached.value;
   try {
     const o = await fetchJson<any>(`${MET}/objects/${id}`);
     const thumb = o.primaryImageSmall || '';
@@ -52,7 +53,7 @@ async function getMetObject(id: number): Promise<Artwork | null> {
           sourceUrl: o.objectURL,
         }
       : null;
-    metObjects.set(id, a ?? undefined);
+    metObjects.set(id, { value: a });
     return a;
   } catch {
     return null;
@@ -197,7 +198,7 @@ export async function getFeed(opts: FeedOpts): Promise<FeedPage> {
 
 // Compatibility wrappers for the controller
 export async function searchArtworks(query: any): Promise<Artwork[]> {
-  const page = await getFeed({ q: query?.q, museum: query?.museum, medium: query?.medium, limit: query?.limit });
+  const page = await getFeed({ q: query?.q, limit: query?.limit });
   return page.items;
 }
 
