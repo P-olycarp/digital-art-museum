@@ -8,3 +8,5 @@ dist/
 .cache/
 backend/.cache/
 frontend/.expo/
+.vercel
+.env*
